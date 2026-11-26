@@ -1098,7 +1098,9 @@ async function adminPublish(root) {
   // Release notes: every pending update runs unless the editor unticks it (deselected ones wait for a later issue).
   if (!P.notes) P.notes = {};
   (pf.notes || []).forEach((n) => { if (P.notes[n.id] == null) P.notes[n.id] = true; });
-  if (!P.lead) P.lead = { pick: pf.lead_options[0]?.id || null, headline: pf.lead_options[0]?.headline || "", deck: pf.lead_options[0]?.deck || "" };
+  // Lead: a suggestion that is still selected (not hand-edited) is re-read from this preflight, so a late game (Monday night)
+  // that changes the scoreboard changes the headline and deck too. A hand-written lead (pick = null) is kept as typed.
+  if (!P.lead || P.lead.pick) { const o = pf.lead_options.find((x) => x.id === P.lead?.pick) || pf.lead_options[0]; P.lead = { pick: o?.id || null, headline: o?.headline || "", deck: o?.deck || "" }; }
   if (P.roll == null) P.roll = true;
 
   const v = el(`<div>
