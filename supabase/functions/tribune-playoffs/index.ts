@@ -273,7 +273,8 @@ Deno.serve(async (req) => {
 
     // Props: auto-graded kinds are worked out from the week's scores once the week is done.
     const props = await sql`select * from tribune.po_props where season = ${season} order by week, sort, id`;
-    const playing = (w: number) => [...new Set(weekGames(w).flatMap((g) => [g.t1!, g.t2!]))];
+    // Everyone who could be playing that week: known teams plus every team still in the running for an open slot.
+    const playing = (w: number) => [...new Set(games.filter((g) => RW[g.r].includes(w)).flatMap((g) => [...slotCands(g, 1, null), ...slotCands(g, 2, null)]))];
     function propAnswer(p: any): string | null {
       if (p.answer != null && p.answer !== "") return String(p.answer);
       if (p.kind === "manual" || !weekDone(p.week)) return null;

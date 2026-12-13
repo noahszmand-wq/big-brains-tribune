@@ -115,3 +115,14 @@
 footer { text-align: center; font-size: 0.8rem; color: var(--ink-2); padding: 20px 16px 40px; }
 @media (min-width: 720px) { .games.two { grid-template-columns: 1fr 1fr; } .phead h1 { font-size: 2.9rem; } .tbl .tn span.nm { max-width: 240px; } }
 .small { font-size: 0.8rem; } .row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Phones: let long team names wrap instead of truncating, and stack the score under the name. */
+.tm .nm { -webkit-line-clamp: 3; overflow-wrap: anywhere; font-size: 0.82rem; }
+.chip { white-space: nowrap; }
+@media (max-width: 520px) {
+  .pick2 .tm, .slotpick .tm, .swk .tm { grid-template-columns: auto 1fr; grid-template-areas: "b s" "n n"; gap: 4px 8px; align-content: start; }
+  .pick2 .tm > .tb, .slotpick .tm > .tb, .swk .tm > .tb { grid-area: b; justify-self: start; }
+  .pick2 .tm > .nm, .slotpick .tm > .nm, .swk .tm > .nm { grid-area: n; }
+  .pick2 .tm > .sc, .slotpick .tm > .sc, .swk .tm > .sc { grid-area: s; justify-self: end; font-size: 1.15rem; }
+}
+@media (max-width: 520px) { .tbl { font-size: 0.8rem; } .tbl th, .tbl td { padding: 6px 5px; } .tbl .tn span.nm { max-width: 108px; } .tbl td small { font-size: 0.68rem; white-space: nowrap; } }
+@media (max-width: 520px) { .lbt .tn span.nm { max-width: 80px; } }

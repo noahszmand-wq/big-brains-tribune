@@ -351,7 +351,7 @@ function viewBoard(root) {
   const d = S.d, me = d.me, lb = d.leaderboard.filter((x) => x.joined || x.total || x.pollsN || x.propsN || d.bracket.entries.some((e) => e.rid === x.rid));
   const sv = d.survivor.entries.filter((e) => e.alive);
   root.appendChild(el(`<div><h2>The Pick'em Cup</h2><p class="lede">Bracket points + one per correct matchup pick + prop points. Survivor has its own crown.</p>
-    ${lb.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Team</th><th class="n">Bracket</th><th class="n">Picks</th><th class="n">Props</th><th class="n">Total</th></tr></thead><tbody>
+    ${lb.length ? `<div class="scroll"><table class="tbl lbt"><thead><tr><th>#</th><th>Team</th><th class="n">Bracket</th><th class="n">Picks</th><th class="n">Props</th><th class="n">Total</th></tr></thead><tbody>
     ${lb.map((x, i) => `<tr class="${x.rid === me ? "me" : ""} ${i === 0 && x.total ? "rk1" : ""}"><td>${i + 1}</td><td><span class="tn">${tb(x.rid)}<span class="nm">${tname(x.rid)}</span></span></td><td class="n">${x.bracket}</td><td class="n">${x.polls}<span class="dim">/${x.pollsN}</span></td><td class="n">${x.props}</td><td class="n big">${x.total}</td></tr>`).join("")}</tbody></table></div>` : `<p class="rules">Nobody's on the board yet.</p>`}
     <h2>Survivor</h2><p class="lede">${d.survivor.entries.length ? `${sv.length} of ${d.survivor.entries.length} still alive${sv.length ? ": " + sv.map((e) => tb(e.rid)).join(" ") : "."}` : "Nobody's entered yet."}</p></div>`));
 }
@@ -373,7 +373,7 @@ function viewOdds(root) {
   if (ms.length) root.appendChild(el(`<details class="defs"><summary><b>How strong is each team?</b><span>Average and swing per week</span></summary><div class="scroll"><table class="tbl"><thead><tr><th>Team</th><th class="n">Avg / wk</th><th class="n">Swing (±)</th></tr></thead><tbody>${ms.map((x) => `<tr><td><span class="tn">${tb(x.rid)}<span class="nm">${tname(x.rid)}</span></span></td><td class="n">${M[x.rid].mu.toFixed(1)}</td><td class="n">${M[x.rid].sd.toFixed(1)}</td></tr>`).join("")}</tbody></table></div><p class="dim small">Averages are pulled slightly toward the league average so one wild week doesn't dominate.</p></details>`));
 }
 function oddsChart(snaps) {
-  const W = 640, H = 220, pl = 34, pr = 50, pt = 12, pb = 26, n = snaps.length;
+  const W = 420, H = 260, pl = 34, pr = 44, pt = 12, pb = 26, n = snaps.length;
   const x = (i) => pl + (i * (W - pl - pr)) / Math.max(1, n - 1), y = (v) => pt + (1 - v) * (H - pt - pb);
   const rids = [...new Set(snaps.flatMap((s) => Object.keys(s.odds).map(Number)))];
   const lines = rids.map((r) => { const ps = snaps.map((s, i) => [x(i), y(s.odds[r]?.title ?? 0)]); const end = ps[ps.length - 1];
@@ -415,9 +415,9 @@ const realOpp = (W) => { const map = {}; for (let w = 1; w <= W.last_reg; w++) {
 function compareTable(W, before, after, focus) {
   const by = Object.fromEntries(before.map((r) => [r.rid, r]));
   const cut = W.playoff_teams;
-  return `<div class="scroll"><table class="tbl"><thead><tr><th>Seed</th><th>Team</th><th class="n">Record</th><th class="n">Real</th><th class="n">Move</th></tr></thead><tbody>
+  return `<div class="scroll"><table class="tbl"><thead><tr><th>Seed</th><th>Team</th><th class="n">Record</th><th class="n">Move</th></tr></thead><tbody>
     ${after.map((r) => { const b = by[r.rid], mv = b.seed - r.seed; const rec = (x) => `${x.w}-${x.l}${x.t ? `-${x.t}` : ""}`;
-      return `<tr class="${focus.includes(r.rid) ? "me" : ""}" ${r.seed === cut ? 'style="border-bottom:3px solid var(--pylon)"' : ""}><td>${r.seed}</td><td><span class="tn">${tb(r.rid)}<span class="nm">${tname(r.rid)}</span></span></td><td class="n"><b>${rec(r)}</b></td><td class="n dim">${rec(b)} (#${b.seed})</td><td class="n"><span class="delta ${mv > 0 ? "up" : mv < 0 ? "dn" : ""}">${mv > 0 ? "▲" + mv : mv < 0 ? "▼" + -mv : "–"}</span></td></tr>`; }).join("")}</tbody></table></div>
+      return `<tr class="${focus.includes(r.rid) ? "me" : ""}" ${r.seed === cut ? 'style="border-bottom:3px solid var(--pylon)"' : ""}><td>${r.seed}</td><td><span class="tn">${tb(r.rid)}<span class="nm">${tname(r.rid)}</span></span></td><td class="n"><b>${rec(r)}</b><br><small class="dim">real ${rec(b)}, #${b.seed}</small></td><td class="n"><span class="delta ${mv > 0 ? "up" : mv < 0 ? "dn" : ""}">${mv > 0 ? "▲" + mv : mv < 0 ? "▼" + -mv : "–"}</span></td></tr>`; }).join("")}</tbody></table></div>
     <p class="dim small">Orange line = playoff cut (top ${cut}). Seeds by record, then points for.</p>`;
 }
 function verdict(W, before, after, focus) {
@@ -425,9 +425,9 @@ function verdict(W, before, after, focus) {
   for (const r of after) { const b = by[r.rid];
     if (b.seed <= cut && r.seed > cut) lines.push(`<b>${tname(r.rid)}</b> misses the playoffs (was the #${b.seed} seed).`);
     else if (b.seed > cut && r.seed <= cut) lines.push(`<b>${tname(r.rid)}</b> sneaks in as the #${r.seed} seed.`);
-    else if (focus.includes(r.rid) && (r.w !== b.w || r.seed !== b.seed)) lines.push(`<b>${tname(r.rid)}</b> goes ${r.w}-${r.l}${r.t ? `-${r.t}` : ""} instead of ${b.w}-${b.l}${b.t ? `-${b.t}` : ""}${r.seed !== b.seed ? `, #${r.seed} seed instead of #${b.seed}` : ""}.`); }
-  if (!lines.length) lines.push("Nothing changes. The standings shrug it off.");
+    else if (focus.includes(r.rid) && (r.w !== b.w || r.l !== b.l || r.seed !== b.seed)) lines.push(`<b>${tname(r.rid)}</b> goes ${r.w}-${r.l}${r.t ? `-${r.t}` : ""} instead of ${b.w}-${b.l}${b.t ? `-${b.t}` : ""}${r.seed !== b.seed ? `, #${r.seed} seed instead of #${b.seed}` : ""}.`); }
   if (after[0].rid !== before[0].rid) lines.push(`The No. 1 seed would have been <b>${tname(after[0].rid)}</b>.`);
+  if (!lines.length) lines.push("Nothing that matters changes. The standings shrug it off.");
   return `<div class="verdictbox">${lines.join(" ")}</div>`;
 }
 function wiTrade(box, W) {
